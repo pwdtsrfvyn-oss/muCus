@@ -21,19 +21,19 @@ See [Apple’s notarization documentation](https://developer.apple.com/documenta
 
 ## CI
 
-The tag workflow builds on `macos-15`, compiles both architectures, verifies the payload, and uploads Actions artifacts. It has read-only repository permissions and never creates a GitHub Release. Version tags must match VERSION. See [GitHub runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) and the official [checkout](https://github.com/actions/checkout) and [artifact action](https://github.com/actions/upload-artifact).
+The tag workflow builds on `macos-15`, compiles both architectures, and verifies the payload. It has read-only repository permissions, keeps signing and notarization local, does not upload Actions artifacts, and never creates a GitHub Release. Version tags must match VERSION. See [GitHub runner labels](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) and the official [checkout](https://github.com/actions/checkout).
 
-Optional repository secrets: CERT_P12_BASE64 (P12 containing both Developer ID identities and private keys), CERT_P12_PASSWORD, APP_SIGN_ID, INSTALLER_SIGN_ID, NOTARY_APPLE_ID, NOTARY_PASSWORD (app-specific password), and NOTARY_TEAM_ID. All are required if signing is configured. CI imports them into a temporary keychain and deletes it at completion. Unsigned CI builds remain clearly labeled in BUILD-STATUS.txt. Actions artifacts are not permanent release download URLs.
+CI builds are unsigned verification builds. Signing certificates, private keys, and notarization credentials stay on the maintainer’s Mac and are never configured as CI secrets. CI outputs are not uploaded or published. BUILD-STATUS.txt clearly identifies unsigned builds.
 
 ## Manual release gates
 
-Preserve the approved MIT license and supplied artwork attribution. Configure the real GitHub repository, private security reporting, and download links. Review the validation report; test fresh install and upgrade, icons in Finder/Dock/Launchpad where provided by macOS, About window, cancellation, minimum macOS, and native operation on Intel and Apple Silicon. Use only disposable USB media for a complete media creation test and verify it boots a compatible Mac. Binary slice verification does not replace those tests.
+Preserve the approved MIT license and supplied artwork attribution. Configure private security reporting and download links. Review the validation report; test fresh install and upgrade, icons in Finder/Dock/Launchpad where provided by macOS, About window, cancellation, minimum macOS, and native operation on Intel and Apple Silicon. Use only disposable USB media for a complete media creation test and verify it boots a compatible Mac. Binary slice verification does not replace those tests.
 
 Verify codesign, pkgutil signature, Gatekeeper assessments, and stapled tickets for the final signed files. Review the notarization logs. Only publish after explicit release authorization. Keep the PKG, ZIP, SHA256SUMS.txt, and BUILD-STATUS.txt together. Unsigned local builds are review artifacts pending signing and runtime release gates.
 
 Release outputs are built and verified in private staging before replacing distributables. Failed builds preserve the last verified package and ZIP. Each published file uses a same-filesystem rename, with SHA256SUMS.txt replaced last; consumers should retry checksum verification if reading during publication. Failed notarization JSON is retained under build/notary-logs-VERSION/ for diagnosis.
 
-The CI test job runs both core and simulated model suites natively on macos-15 and macos-15-intel before packaging. This configuration is not a claim that a GitHub run has occurred. Every bundle records a SHA-256 source fingerprint in MuCusBuildRevision and native About credits; verification compares it with the current source files.
+The CI test job runs both core and simulated model suites natively on macos-15 and macos-15-intel before packaging. Every bundle records a SHA-256 source fingerprint in MuCusBuildRevision and native About credits; verification compares it with the current source files.
 
 The installer welcome page is a single-file native RTFD resource. scripts/create-installer-welcome.m embeds a 192-pixel / 144-dpi display derivative of the supplied PNG, verifies a decoded 96-point attachment, and retains the original unchanged as a separate packaged resource. This avoids HTML relative-image failures and oversized native attachments. verify-release.sh decodes the packaged welcome and checks the packaged original against the source.
 

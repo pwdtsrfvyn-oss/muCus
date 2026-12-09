@@ -30,7 +30,7 @@ Reviewed and hardened December 3, 2026. No destructive disk operation or GitHub 
 1. License gate resolved: the user authorized MIT on December 3, 2026. LICENSE, app resources, About credits, and installer terms now carry that decision.
 2. Supply valid Developer ID Application/Installer identities and notarization credentials. Current app is ad-hoc signed with hardened runtime; package is unsigned; no notarization/stapling success is claimed.
 3. Test actual install and installed upgrade with administrator authorization, complete download, destructive creation on explicitly authorized disposable media, and boot on a compatible Mac.
-4. Test minimum macOS 13 and real Intel runtime. The local SDK still emits a compatibility-library warning for the Intel link; both slices build, but Intel execution is not verified here. CI is configured for native testing, not yet run.
+4. Test minimum macOS 13 and real Intel runtime. The local SDK still emits a compatibility-library warning for the Intel link; both slices build, but Intel execution is not verified here. Native Intel and Apple Silicon CI passed on December 9, 2026, in run 48247395610 at the extracted project commit.
 5. Complete visual inspection of the latest UI, About credits, installer screens, and system icon surfaces. The computer-use service failed during the review smoke test; build and model tests do not replace visual inspection.
 
 ## Known scope limits
