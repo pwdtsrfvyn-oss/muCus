@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>muCus</string>
+	<key>CFBundleExecutable</key>
+	<string>muCus</string>
+	<key>CFBundleIconFile</key>
+	<string>muCus.icns</string>
+	<key>CFBundleIdentifier</key>
+	<string>org.mucus.utility</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>muCus</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.2.5</string>
+	<key>CFBundleVersion</key>
+	<string>1.2.5</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 muCus contributors. MIT License.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>muCus needs access to your selected USB drive to check it and create installation media after you confirm erasure.</string>
+	<key>NSSystemAdministrationUsageDescription</key>
+	<string>muCus needs authorization to run Apple’s createinstallmedia tool on the explicitly confirmed USB destination.</string>
+</dict>
+</plist>

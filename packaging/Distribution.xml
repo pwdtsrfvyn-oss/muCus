@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>muCus @VERSION@</title>
+  <welcome file="welcome.rtfd" uti="com.apple.flat-rtfd"/>
+  <readme file="readme.html" mime-type="text/html"/>
+  <license file="license.html" mime-type="text/html"/>
+  <conclusion file="conclusion.html" mime-type="text/html"/>
+  <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <volume-check><allowed-os-versions><os-version min="13.0"/></allowed-os-versions></volume-check>
+  <choices-outline><line choice="mucus"/></choices-outline>
+  <choice id="mucus" visible="false" title="muCus"><pkg-ref id="org.mucus.utility.pkg"/></choice>
+  <pkg-ref id="org.mucus.utility.pkg" version="@VERSION@" onConclusion="none">muCus-component.pkg</pkg-ref>
+</installer-gui-script>
