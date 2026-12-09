@@ -102,8 +102,15 @@ import Foundation
         rejected = false
         do { try verifyAppleInstaller(temp) } catch { rejected = true }
         precondition(rejected, "An unrelated Apple-signed executable must not be accepted as createinstallmedia")
-        let target = USBVolume(id: "disk999s2", name: "Test's USB", path: "/Volumes/Test's USB", uuid: "not-a-real-volume", size: 100, wholeDisk: "disk999", mediaName: "Fixture", diskSize: 200, deviceTreePath: "fixture")
+        let target = USBVolume(id: "disk999s2", name: "Test's USB", path: "/Volumes/Test's USB", uuid: "not-a-real-volume", size: 100, wholeDisk: "disk999", mediaName: "Fixture", diskSize: 2048, deviceTreePath: "fixture")
         let iso = VerifiedISO(url: URL(fileURLWithPath: "/tmp/fixture.iso"), checksum: String(repeating: "a", count: 64), size: 1024)
+        let oversizedISO = VerifiedISO(url: iso.url, checksum: iso.checksum, size: 4096)
+        do {
+            _ = try isoMediaCommand(target, oversizedISO)
+            fatalError("An ISO larger than the destination disk must be rejected")
+        } catch {
+            precondition((error as NSError).domain == "muCus" && (error as NSError).code == 10)
+        }
         let rawISOCommand = try isoMediaCommand(target, iso)
         precondition(!rawISOCommand.contains(target.path), "Raw ISO imaging must not access the mounted USB volume")
         precondition(rawISOCommand.contains("/dev/disk999s2") && rawISOCommand.contains("/dev/disk999"), "Raw ISO imaging must validate the partition and write to the physical device")
@@ -123,8 +130,14 @@ import Foundation
         let command = mediaCommand(target, temp)
         // Syntax-check the wrapper without executing it or any disk command.
         _ = try run("/bin/bash", ["-n", "-c", command])
-        let mountedPathUses = command.components(separatedBy: shellQuote(target.path)).count - 1
-        precondition(mountedPathUses == 1, "Only createinstallmedia should access the mounted destination path")
+        // Decode the outer bash argument as data; never execute the disk commands.
+        let commandBody = try run("/bin/bash", ["-c", "printf '%s' " + String(command.dropFirst("/bin/bash -c ".count))])
+        let commandText = String(decoding: commandBody, as: UTF8.self)
+        let mountedPathUses = commandText.components(separatedBy: shellQuote(target.path)).count - 1
+        precondition(mountedPathUses == 2, "The mount path is only compared for identity and passed to createinstallmedia")
+        let diskQueries = commandText.components(separatedBy: "\n").filter { $0.contains("/usr/sbin/diskutil") }
+        precondition(!diskQueries.isEmpty && diskQueries.allSatisfy { $0.contains("info -plist '/dev/disk") && !$0.contains(target.path) },
+                     "Privileged identity queries must use device nodes without accessing the mounted volume")
         precondition(!command.contains("ls -A"), "Creation must not preflight the mounted volume through an additional process")
         for field in ["VolumeUUID", "DeviceIdentifier", "MountPoint", "ParentWholeDisk", "Internal", "WholeDisk", "WritableVolume", "VirtualOrPhysical", "BusProtocol", "DeviceTreePath", "MediaName", "TotalSize"] {
             precondition(command.contains(field), "Missing privileged disk identity check")
